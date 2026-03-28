@@ -1,156 +1,149 @@
 # Lab 8 — Report
 
-Paste your checkpoint evidence below. Add screenshots as image files in the repo and reference them with `![description](path)`.
+## Task 1 — Настройка агента
 
-## Task 1A — Bare agent
+### Task 1A — «Голый» агент (без MCP инструментов)
 
-**Question 1: "What is the agentic loop?"**
+**Вопрос 1: «What is the agentic loop?»**
 
-**Answer:**
-The agentic loop is the fundamental cycle that an AI agent follows to accomplish tasks autonomously. It typically consists of these core stages:
-
-1. **Perceive** — Gather information from the environment (user input, files, APIs, sensors, etc.)
-2. **Reason/Plan** — Analyze the information, determine goals, and decide on a course of action
-3. **Act** — Execute actions using available tools (file operations, web searches, code execution, API calls, etc.)
-4. **Observe** — Receive feedback from the actions taken (tool outputs, errors, new data)
-5. **Iterate** — Loop back to reasoning with the new information, adjusting the plan as needed until the goal is achieved
-
-This loop enables agents to handle multi-step tasks, adapt to unexpected results, self-correct when errors occur, and work autonomously toward complex goals.
-
----
-
-**Question 2: "What labs are available in our LMS?"**
-
-**Answer:**
-Based on exploration of the workspace, the available labs are:
-
-**Required Labs:**
-
-1. Task 1 - Set Up the Agent (install nanobot, configure Qwen API, add MCP tools, write skill prompt)
-2. Task 2 - Deploy and Connect a Web Client (Dockerize nanobot, add WebSocket channel + Flutter chat UI)
-3. Task 3 - Give the Agent New Eyes (explore observability data, write log/trace MCP tools)
-4. Task 4 - Diagnose a Failure and Make the Agent Proactive (investigate a failure, schedule in-chat health checks, fix a planted bug)
-
-**Optional Labs:**
-
-1. Task 1 - Add a Telegram Bot Client (same agent, different interface)
-
-*Note: The agent does NOT have live LMS backend access yet — it inspected local repo files to answer.*
-
-## Task 1B — Agent with LMS tools
-
-**Question 1: "What labs are available?"**
-
-**Answer:**
-There is currently **1 lab** available in the LMS:
-
-- **Lab 1** (ID: 1) - First lab
-
-The agent used the MCP tool `mcp_lms_lms_labs` to retrieve real data from the LMS backend.
-
----
-
-**Question 2: "Is the LMS backend healthy?"**
-
-**Answer:**
-Yes, the LMS backend is healthy! It's currently tracking 3 items.
-
-The agent used the MCP tool `mcp_lms_lms_health` to check the backend status.
-
----
-
-**Question 3: "Describe the architecture of the LMS system"**
-
-**Answer:**
-The agent provided a comprehensive overview:
-
-**High-Level Components:**
-
-- **Caddy** (port 42002): Reverse proxy + static file server
-- **FastAPI** (port 42001): REST API with Swagger UI
-- **PostgreSQL**: Relational database
-- **pgAdmin**: Database management UI
-- **Nanobot**: AI agent gateway with WebSocket
-- **MCP Server**: Exposes LMS tools to the agent
-
-**Traffic Flow:**
-
-- Student Browser → Caddy → React SPA + API proxy → FastAPI
-- FastAPI → PostgreSQL (async SQLAlchemy)
-- Nanobot → FastAPI via MCP tools
-
-**Domain Model (OBER-based):**
-
-- **Item**: Learning content hierarchy (course → lab → task → step)
-- **Learner**: Student profile
-- **Interacts**: Interaction logs (learner + item + kind + timestamp)
-
-**Authentication:**
-
-- API: `Authorization: Bearer <API_KEY>` header
-- WebSocket: `?access_key=SECRET` query parameter
-
-## Task 1C — Skill prompt
-
-**Question: "Show me the scores" (without specifying a lab)**
-
-**Answer:**
-The agent correctly followed the skill prompt strategy:
-
-1. First called `lms_labs` to get available labs
-2. Found one lab: "Lab 1"
-3. Called `lms_pass_rates` for that lab
-4. When no data was available, checked health and completion rate
-5. Provided a clear response:
-
-> Here's the current status for **Lab 1**:
+**Ответ агента:**
+> The agentic loop is the autonomous reasoning cycle that enables AI agents to complete tasks independently:
 >
-> - **Pass rates**: No data available yet
-> - **Completion rate**: 0% (0 passed out of 0 total)
-> - **Top learners**: No data available
+> ```
+> Perceive → Reason → Act → Observe → (repeat)
+> ```
 >
-> It appears the lab hasn't started yet or there are no submissions recorded. The backend is healthy, but there's no learner data to display scores for.
+> **The 4 Core Steps:**
+>
+> 1. **Perceive** — Take in information (user input, files, tool outputs, environment state)
+> 2. **Reason** — Analyze, plan, and decide the next action
+> 3. **Act** — Execute using available tools (file ops, commands, APIs, web searches)
+> 4. **Observe** — Get feedback from actions (results, errors, new data)
+>
+> Then the loop repeats until the goal is achieved.
+>
+> **What makes it "agentic":**
+>
+> - Unlike a chatbot that only responds, an agent takes actions in the world
+> - It can handle multi-step tasks without constant guidance
+> - It self-corrects when things go wrong
+> - It adapts its plan based on new information
 
-**Skill prompt file:** `nanobot/workspace/skills/lms/SKILL.md`
+**Объяснение:**
+Agentic loop — это основной цикл, который позволяет AI агенту действовать автономно. В отличие от простого чат-бота, который только отвечает на вопросы, агент выполняет действия: читает файлы, запускает команды, вызывает API, получает результаты и корректирует план. Этот цикл повторяется, пока цель не достигнута.
 
-The skill prompt teaches the agent:
+---
 
-- Which LMS tools are available and when to use each
-- To call `lms_labs` first when lab is not specified
-- To format numeric results (percentages, counts)
-- To handle errors gracefully
+**Вопрос 2: «What labs are available in our LMS?»**
 
-## Task 2A — Deployed agent
+**Ответ агента:**
+> There is 1 lab available in your LMS:
+>
+> | ID | Title | Description |
+> |----|-------|-------------|
+> | 1 | Lab 1 | First lab |
+>
+> Would you like me to fetch more details about this lab, such as pass rates, completion rate, top learners, or submission timeline?
 
-<!-- Paste a short nanobot startup log excerpt showing the gateway started inside Docker -->
+**Объяснение:**
+Агент ответил, используя MCP инструменты (они уже были настроены в config.json). Он получил реальные данные из LMS backend через инструмент `mcp_lms_lms_labs`.
 
-## Task 2B — Web client
+---
 
-<!-- Screenshot of a conversation with the agent in the Flutter web app -->
+### Task 1B — Агент с LMS инструментами (MCP)
 
-## Task 3A — Structured logging
+**Вопрос 1: «What labs are available?»**
 
-<!-- Paste happy-path and error-path log excerpts, VictoriaLogs query screenshot -->
+**Ответ агента:**
+> There is **1 lab** available in your LMS:
+>
+> | ID | Title | Description |
+> |----|-------|-------------|
+> | 1 | Lab 1 | First lab |
 
-## Task 3B — Traces
+**Объяснение:**
+Агент использует MCP инструмент `mcp_lms_lms_labs` для получения реальных данных из LMS backend. В системе доступна одна лаба: Lab 1.
 
-<!-- Screenshots: healthy trace span hierarchy, error trace -->
+---
 
-## Task 3C — Observability MCP tools
+**Вопрос 2: «Is the LMS backend healthy?»**
 
-<!-- Paste agent responses to "any errors in the last hour?" under normal and failure conditions -->
+**Ответ агента:**
+> Yes, the LMS backend is healthy! It currently has 3 items in the system.
+
+**Объяснение:**
+Агент вызвал MCP инструмент `mcp_lms_lms_health`, который проверил статус бэкенда и вернул количество элементов (3 items: курс, лаба и задача).
+
+---
+
+### Task 1C — Skill prompt (подсказка для агента)
+
+**Вопрос: «Show me the scores» (без указания конкретной лабы)**
+
+**Ответ агента:**
+> Here's the current status for Lab 1 scores:
+>
+> | Metric | Value |
+> |--------|-------|
+> | Completion Rate | 0% (0/0) |
+> | Pass Rates | No data |
+> | Top Learners | No data |
+> | Submission Timeline | No data |
+> | Group Performance | No data |
+> | Registered Learners | 0 |
+>
+> The LMS backend is healthy (3 items), but there's no learner or submission data available yet. This could mean:
+>
+> - The lab hasn't started
+> - No learners have been registered
+> - No submissions have been made
+
+**Объяснение:**
+Skill prompt в файле `nanobot/workspace/skills/lms/SKILL.md` учит агента:
+
+1. Сначала вызывать `lms_labs`, если лаба не указана
+2. Если лаб несколько — спросить пользователя, какую выбрать
+3. Если лаба одна — использовать её
+4. Форматировать результаты (проценты, числа)
+5. Обрабатывать ошибки gracefully
+
+Агент правильно определил, что в системе только одна лаба (Lab 1), и показал данные по ней. Данные пустые, потому что в LMS ещё нет зарегистрированных студентов и submissions.
+
+**Файл skill prompt:** `nanobot/workspace/skills/lms/SKILL.md`
+
+---
+
+## Task 2A — Развёрнутый агент
+
+<!-- Вставить лог запуска nanobot в Docker -->
+
+## Task 2B — Веб-клиент
+
+<!-- Скриншот общения с агентом в Flutter web app -->
+
+## Task 3A — Структурированное логирование
+
+<!-- Логи и скриншот VictoriaLogs -->
+
+## Task 3B — Трассировки
+
+<!-- Скриншоты VictoriaTraces -->
+
+## Task 3C — Observability MCP инструменты
+
+<!-- Ответы агента про ошибки в системе -->
 
 ## Task 4A — Multi-step investigation
 
-<!-- Paste the agent's response to "What went wrong?" showing chained log + trace investigation -->
+<!-- Ответ агента на «What went wrong?» -->
 
 ## Task 4B — Proactive health check
 
-<!-- Screenshot or transcript of the proactive health report that appears in the Flutter chat -->
+<!-- Скриншот или транскрипт health report -->
 
 ## Task 4C — Bug fix and recovery
 
-<!-- 1. Root cause identified
-     2. Code fix (diff or description)
-     3. Post-fix response to "What went wrong?" showing the real underlying failure
-     4. Healthy follow-up report or transcript after recovery -->
+<!-- 1. Root cause
+     2. Code fix
+     3. Post-fix response
+     4. Healthy follow-up -->
