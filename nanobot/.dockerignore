@@ -1,0 +1,7 @@
+# Ignore for nanobot build
+.git/
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
