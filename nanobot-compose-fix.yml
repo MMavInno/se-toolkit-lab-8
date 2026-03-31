@@ -1,0 +1,23 @@
+services:
+  nanobot:
+    image: se-toolkit-lab-8-nanobot:latest
+    restart: unless-stopped
+    networks:
+      - lms-network
+    volumes:
+      - ./nanobot-cron:/app/nanobot/workspace/cron
+    environment:
+      - LLM_API_KEY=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
+      - LLM_API_BASE_URL=https://openrouter.ai/api/v1
+      - LLM_API_MODEL=nvidia/nemotron-3-super-120b-a12b:free
+      - NANOBOT_LMS_BACKEND_URL=http://backend:8000
+      - NANOBOT_LMS_API_KEY=lab-8-test-api-key
+      - NANOBOT_VICTORIALOGS_URL=http://victorialogs:9428
+      - NANOBOT_VICTORIATRACES_URL=http://victoriatraces:10428
+      - NANOBOT_WEBCHAT_CONTAINER_ADDRESS=0.0.0.0
+      - NANOBOT_WEBCHAT_CONTAINER_PORT=8765
+      - NANOBOT_ACCESS_KEY=lab8-test-password
+
+networks:
+  lms-network:
+    external: true
